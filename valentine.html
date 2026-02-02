@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vil du bli min Valentine?</title>
+  <style>
+    :root{--bg1:#0b0b0b;--card-grad:rgba(255,20,147,0.06)}
+    html,body{height:100%;margin:0}
+    body{background:linear-gradient(180deg,var(--bg1),#1a0b12);font-family:system-ui,Arial;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card{width:100%;max-width:1100px;border-radius:12px;padding:18px;background:linear-gradient(180deg,var(--card-grad),rgba(255,105,180,0.03));box-shadow:0 18px 50px rgba(0,0,0,0.6);display:flex;flex-direction:column;gap:12px}
+    h1{margin:0;font-size:28px;color:#ffd1e8;text-align:center}
+    .heart{color:#ff2d95;margin-left:8px;font-size:26px}
+
+    /* Video mindre slik at overskrift alltid vises */
+    .video-wrap{position:relative;width:100%;height:min(48vh,480px);border-radius:10px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .video-wrap video{width:100%;height:100%;object-fit:cover;display:block}
+    .video-overlay-btn{position:absolute;right:12px;bottom:12px;z-index:6;background:rgba(0,0,0,0.6);color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+
+    .btns{display:flex;gap:12px;justify-content:center;margin-top:6px}
+    .action{padding:10px 18px;font-size:16px;border-radius:8px;border:0;cursor:pointer}
+    .yes{background:#28a745;color:#fff}
+    .no{background:#dc3545;color:#fff}
+    #result{margin-top:10px;font-size:18px;min-height:28px;text-align:center}
+
+    .confetti{position:fixed;pointer-events:none;left:0;top:0;width:100%;height:100%;z-index:9999}
+    .c{position:absolute;font-size:20px;animation:fall linear forwards;opacity:0.95}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0);opacity:1}to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+    @media (max-width:700px){ h1{font-size:20px} .video-wrap{height:38vh} .video-overlay-btn{padding:6px 8px;font-size:13px} }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Vil du bli min valentine buchi? <span class="heart">❤️</span></h1>
+
+    <div class="video-wrap" id="videoWrap">
+      <!-- MicrosoftTeams-video.mp4 må ligge i samme mappe som denne fila -->
+      <video id="localVid" src="MicrosoftTeams-video.mp4" playsinline autoplay muted loop preload="auto" controls></video>
+      <button id="unmuteBtn" class="video-overlay-btn" aria-label="Spill med lyd">Spill med lyd</button>
+    </div>
+
+    <div class="btns">
+      <button class="action yes" id="yesBtn">JA!</button>
+      <button class="action no" id="noBtn">Nei, Bye :(</button>
+    </div>
+
+    <div id="result" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    const localVid = document.getElementById('localVid');
+    const unmuteBtn = document.getElementById('unmuteBtn');
+    const yes = document.getElementById('yesBtn');
+    const no = document.getElementById('noBtn');
+    const result = document.getElementById('result');
+    const confetti = document.getElementById('confetti');
+
+    function updateUnmuteVisibility(){
+      unmuteBtn.style.display = localVid.muted ? 'inline-block' : 'none';
+    }
+
+    localVid.play().catch(()=>{}).finally(updateUnmuteVisibility);
+
+    unmuteBtn.addEventListener('click', () => {
+      localVid.muted = false;
+      localVid.play().catch(()=>{});
+      updateUnmuteVisibility();
+    });
+
+    function burstHearts(count=24){
+      for(let i=0;i<count;i++){
+        const s = document.createElement('div');
+        s.className = 'c';
+        s.textContent = ['💖','💘','💞','❤️'][Math.floor(Math.random()*4)];
+        s.style.left = Math.random()*100 + 'vw';
+        s.style.fontSize = (12 + Math.random()*28) + 'px';
+        s.style.animationDuration = (3 + Math.random()*3) + 's';
+        confetti.appendChild(s);
+        setTimeout(()=> s.remove(), 7000);
+      }
+    }
+
+    yes.addEventListener('click', () => {
+      result.textContent = 'Yayyyy buchiiii 🎉💕';
+      burstHearts(36);
+      setTimeout(()=> window.location.href = 'buchi.html', 1000);
+    });
+
+    no.addEventListener('click', () => {
+      result.textContent = 'Å nei... kanskje neste gang. 😢';
+      burstHearts(8);
+    });
+  </script>
+</body>
+</html>
